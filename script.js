@@ -1,3 +1,4 @@
+// MEMORY EXPRESS — FIXED SILENT VERSION — 94 MEDIA FILES
 // MEDIA: exact filenames from your original ZIP.
 // The folder MATUSMOTO is intentionally spelled as in your archive.
 const photos = (folder, ids) =>
@@ -33,15 +34,24 @@ const stations = [
     message:"I colori dell'autunno, le nostre passeggiate e il kintsugi.",
     media:[...photos("KANAZAWA",[1687,1686,...range(1688,1697),
            ...range(1699,1710),...range(1712,1714)]),
-           ...videos("KANAZAWA",[4817,4818,...range(4820,4828)])]
+           ...videos("KANAZAWA",[4817,4818,...range(4820,4828)]),
+           // Kintsugi — new photos and videos (1 December)
+           "photo/KANAZAWA/5870722932584163990.webp",
+           "photo/KANAZAWA/5870722932584163989.webp",
+           "photo/KANAZAWA/5870722932584163988.webp",
+           "photo/KANAZAWA/5870722932584163987.webp",
+           ...videos("KANAZAWA",[4909,4910,4911]),
+           "photo/KANAZAWA/5870722932584163991.webp",
+           "photo/KANAZAWA/5870722932584163992.webp"]
   }
 ];
 
+// Wait until the HTML is fully available, including on GitHub Pages.
+function initJourney() {
 const $ = id => document.getElementById(id);
 const photo=$("photo"), clip=$("clip"), travel=$("travelClip");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const travelDuration=reduced?650:2600;
-const announcementTravelDuration=4400;
 const photoDuration=3500;
 const travelSource=videos("KANAZAWA",[4828])[0];
 let station=-1, item=0, moving=false, auto=false, timer;
@@ -50,103 +60,6 @@ travel.src=travelSource;
 travel.muted=true;
 clip.muted=true;
 
-
-// ==========================================
-// JAPANESE TRAIN ANNOUNCEMENTS
-// ==========================================
-
-// Optional MP3s: put the files in an audio/ folder next to index.html.
-// Set USE_RECORDED_ANNOUNCEMENTS=true only once all five MP3s exist.
-const USE_RECORDED_ANNOUNCEMENTS=false;
-const announcements=[
-  {text:"つぎは、いずながおかです。",file:"audio/izu.mp3"},
-  {text:"つぎは、まつもとです。",file:"audio/matsumoto.mp3"},
-  {text:"つぎは、ならいです。",file:"audio/narai.mp3"},
-  {text:"つぎは、かなざわです。",file:"audio/kanazawa.mp3"},
-  {text:"つぎのていしゃえきは、ひみつです。",file:"audio/surprise.mp3"}
-];
-let announcementsEnabled=true;
-const speech=window.speechSynthesis;
-let japaneseVoice=null;
-let announcementAudio=null;
-let currentUtterance=null;
-let audioToken=0;
-
-function loadJapaneseVoice() {
-  if(!speech)return;
-  const voices=speech.getVoices().filter(v=>/^ja(?:[-_]|$)/i.test(v.lang));
-  japaneseVoice=voices.find(v=>/Kyoko|Haruka|Nanami|Google|O-Ren/i.test(v.name))
-    || voices[0] || null;
-}
-loadJapaneseVoice();
-if(speech)speech.addEventListener("voiceschanged",loadJapaneseVoice);
-
-function soundStatus(message="") {
-  $("soundStatus").textContent=message;
-  $("soundStatus").hidden=!message;
-}
-
-function stopAnnouncement() {
-  audioToken++;
-  if(announcementAudio) {
-    announcementAudio.pause();
-    announcementAudio=null;
-  }
-  if(speech)speech.cancel();
-  currentUtterance=null;
-}
-
-function speakJapanese(text) {
-  if(!speech || !window.SpeechSynthesisUtterance) {
-    soundStatus("Voce giapponese non disponibile su questo browser.");
-    return false;
-  }
-  loadJapaneseVoice();
-  if(!japaneseVoice && speech.getVoices().length>0) {
-    soundStatus("Voce giapponese non installata sul dispositivo.");
-    return false;
-  }
-  const utterance=new SpeechSynthesisUtterance(text);
-  utterance.lang="ja-JP";
-  if(japaneseVoice)utterance.voice=japaneseVoice;
-  utterance.rate=.85;
-  utterance.pitch=1;
-  utterance.volume=.9;
-  const token=audioToken;
-  utterance.onerror=event=>{
-    if(token===audioToken && event.error!=="canceled" && event.error!=="interrupted")
-      soundStatus("Annuncio audio non disponibile.");
-  };
-  currentUtterance=utterance;
-  speech.speak(utterance);
-  return true;
-}
-
-function announceStation(index) {
-  stopAnnouncement();
-  soundStatus();
-  if(!announcementsEnabled)return false;
-  const line=announcements[index];
-  if(!line)return false;
-  if(USE_RECORDED_ANNOUNCEMENTS) {
-    const token=audioToken;
-    announcementAudio=new Audio(line.file);
-    announcementAudio.volume=.9;
-    announcementAudio.play().catch(()=>{
-      if(token===audioToken && announcementsEnabled)speakJapanese(line.text);
-    });
-    return true;
-  }
-  return speakJapanese(line.text);
-}
-
-$("soundToggle").onclick=()=>{
-  announcementsEnabled=!announcementsEnabled;
-  $("soundToggle").setAttribute("aria-pressed",String(announcementsEnabled));
-  $("soundToggle").textContent=announcementsEnabled?"🔊 Annunci attivi":"🔇 Annunci disattivati";
-  if(!announcementsEnabled)stopAnnouncement();
-  soundStatus();
-};
 
 function showScreen(id) {
   ["intro","journey","birthday"].forEach(s=>$(s).hidden=s!==id);
@@ -249,7 +162,6 @@ function travelTo(index) {
   travel.hidden=false;
   if(travel.readyState>=1)travel.currentTime=0;
   travel.play().catch(()=>{});
-  const hasAnnouncement=announceStation(index);
   setTimeout(()=>{
     travel.pause();
     travel.hidden=true;
@@ -271,7 +183,7 @@ function travelTo(index) {
     $("nextStation").disabled=$("auto").disabled=false;
     route();
     showMedia();
-  },hasAnnouncement?announcementTravelDuration:travelDuration);
+  },travelDuration);
 }
 
 $("start").onclick=()=>{
@@ -286,8 +198,15 @@ $("auto").onclick=()=>setAuto(!auto);
 $("nextStation").onclick=()=>travelTo(station+1);
 $("replay").onclick=()=>{
   setAuto(false);
-  stopAnnouncement();
   stopMedia();
   station=-1;
   showScreen("intro");
 };
+
+} // initJourney
+
+if(document.readyState==="loading") {
+  document.addEventListener("DOMContentLoaded",initJourney,{once:true});
+} else {
+  initJourney();
+}
