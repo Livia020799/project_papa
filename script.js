@@ -1,4 +1,5 @@
-// MEMORY EXPRESS — FIXED SILENT VERSION — 94 MEDIA FILES
+
+ // MEMORY EXPRESS — FIXED SILENT VERSION — 94 MEDIA FILES
 // MEDIA: exact filenames from your original ZIP.
 // The folder MATUSMOTO is intentionally spelled as in your archive.
 const photos = (folder, ids) =>
@@ -36,13 +37,13 @@ const stations = [
            ...range(1699,1710),...range(1712,1714)]),
            ...videos("KANAZAWA",[4817,4818,...range(4820,4828)]),
            // Kintsugi — new photos and videos (1 December)
-           "photo/KANAZAWA/5870722932584163990.webp",
-           "photo/KANAZAWA/5870722932584163989.webp",
-           "photo/KANAZAWA/5870722932584163988.webp",
-           "photo/KANAZAWA/5870722932584163987.webp",
+           "photo/KANAZAWA/5870722932584163990.jpg",
+           "photo/KANAZAWA/5870722932584163989.jpg",
+           "photo/KANAZAWA/5870722932584163988.jpg",
+           "photo/KANAZAWA/5870722932584163987.jpg",
            ...videos("KANAZAWA",[4909,4910,4911]),
-           "photo/KANAZAWA/5870722932584163991.webp",
-           "photo/KANAZAWA/5870722932584163992.webp"]
+           "photo/KANAZAWA/5870722932584163991.jpg",
+           "photo/KANAZAWA/5870722932584163992.jpg"]
   }
 ];
 
@@ -62,151 +63,4 @@ clip.muted=true;
 
 
 function showScreen(id) {
-  ["intro","journey","birthday"].forEach(s=>$(s).hidden=s!==id);
-}
-function stopMedia() {
-  clearTimeout(timer);
-  clip.pause();
-  clip.removeAttribute("src");
-  clip.load();
-  clip.hidden=true;
-  photo.hidden=true;
-}
-function setAuto(value) {
-  auto=value;
-  $("auto").textContent=auto?"⏸ Pausa":"▶ Scorri automaticamente";
-  $("auto").setAttribute("aria-pressed",String(auto));
-  clearTimeout(timer);
-  if(auto && !moving && station>=0) schedule();
-}
-function schedule() {
-  clearTimeout(timer);
-  if(!auto || moving)return;
-  if(item===stations[station].media.length-1) {
-    if(clip.hidden || clip.ended) setAuto(false);
-    return;
-  }
-  if(clip.hidden)timer=setTimeout(()=>changeItem(1),photoDuration);
-  else if(clip.ended) changeItem(1);
-  else clip.play().catch(()=>setAuto(false));
-}
-function showMedia() {
-  stopMedia();
-  $("error").hidden=true;
-  const list=stations[station].media, src=list[item];
-  const isVideo=src.endsWith(".mp4");
-  $("counter").textContent=`${item+1} / ${list.length}`;
-  $("prevPhoto").disabled=item===0;
-  $("nextPhoto").disabled=item===list.length-1;
-  $("backdrop").style.backgroundImage=`url("${isVideo?list[0]:src}")`;
-  if(isVideo) {
-    clip.hidden=false;
-    clip.src=src;
-    clip.muted=true;
-    clip.play().catch(()=>{});
-  } else {
-    photo.alt="Ricordo a "+stations[station].name;
-    photo.src=src;
-    photo.hidden=false;
-  }
-  schedule();
-}
-function changeItem(delta) {
-  if(moving || station<0)return;
-  const target=item+delta;
-  if(target>=0 && target<stations[station].media.length) {
-    item=target;
-    showMedia();
-  }
-}
-clip.addEventListener("ended",()=>{
-  if(auto) {
-    if(item<stations[station].media.length-1)changeItem(1);
-    else setAuto(false);
-  }
-});
-photo.addEventListener("error",()=>{if(!photo.hidden)$("error").hidden=false;});
-clip.addEventListener("error",()=>{if(!clip.hidden){$("error").hidden=false;setAuto(false);}});
-
-function route() {
-  $("route").replaceChildren();
-  stations.forEach((s,i)=>{
-    const dot=document.createElement("div");
-    dot.className="stop"+(i<=station?" done":"")+(i===station?" current":"");
-    const circle=document.createElement("i");
-    dot.append(circle,document.createTextNode(s.short));
-    $("route").append(dot);
-  });
-}
-
-function travelTo(index) {
-  if(moving)return;
-  moving=true;
-  setAuto(false);
-  stopMedia();
-  $("error").hidden=true;
-  const secret=index===stations.length;
-  const target=stations[index];
-  $("boardLabel").textContent="次は · PROSSIMA FERMATA";
-  $("boardName").textContent=secret?"Sorpresa":target.name;
-  $("boardJP").textContent=secret?"ひみつです":target.jp;
-  $("date").textContent="";
-  $("name").textContent="In viaggio…";
-  $("message").textContent="まもなく到着します";
-  $("counter").textContent="—";
-  $("prevPhoto").disabled=$("nextPhoto").disabled=$("auto").disabled=true;
-  $("nextStation").disabled=true;
-  $("nextStation").textContent="In viaggio…";
-  $("glass").classList.add("moving");
-  $("travelText").hidden=false;
-  travel.hidden=false;
-  if(travel.readyState>=1)travel.currentTime=0;
-  travel.play().catch(()=>{});
-  setTimeout(()=>{
-    travel.pause();
-    travel.hidden=true;
-    $("travelText").hidden=true;
-    $("glass").classList.remove("moving");
-    moving=false;
-    if(secret) {
-      showScreen("birthday");
-      return;
-    }
-    station=index;
-    item=0;
-    $("boardLabel").textContent="到着 · ARRIVATI A";
-    $("date").textContent=target.date;
-    $("name").textContent=target.jp+" — "+target.name;
-    $("message").textContent=target.message;
-    $("nextStation").textContent=station===stations.length-1?
-      "Un'ultima sorpresa →":"Prossima fermata →";
-    $("nextStation").disabled=$("auto").disabled=false;
-    route();
-    showMedia();
-  },travelDuration);
-}
-
-$("start").onclick=()=>{
-  station=-1;item=0;
-  showScreen("journey");
-  route();
-  travelTo(0);
-};
-$("prevPhoto").onclick=()=>changeItem(-1);
-$("nextPhoto").onclick=()=>changeItem(1);
-$("auto").onclick=()=>setAuto(!auto);
-$("nextStation").onclick=()=>travelTo(station+1);
-$("replay").onclick=()=>{
-  setAuto(false);
-  stopMedia();
-  station=-1;
-  showScreen("intro");
-};
-
-} // initJourney
-
-if(document.readyState==="loading") {
-  document.addEventListener("DOMContentLoaded",initJourney,{once:true});
-} else {
-  initJourney();
-}
+  ["intro","journey","birthday"].forEach(s=>$(s).
