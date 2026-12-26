@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>パパと日本の旅 — Buon compleanno Papà</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<main>
+  <section id="intro" class="screen">
+    <div class="ticket">
+      <div class="ticket-top"><span>MEMORY EXPRESS</span><span>記念乗車券</span></div>
+      <div class="ticket-image"></div>
+      <div class="ticket-body">
+        <p class="eyebrow">パパと日本の旅</p>
+        <h1>Un viaggio insieme.</h1>
+        <div class="ticket-route"><div><small>PARTENZA</small><b>日本</b><span>Giappone</span></div><span class="arrow">→</span><div><small>DESTINAZIONE</small><b>思い出</b><span>Ricordi</span></div></div>
+        <div class="details"><div><small>DATA</small>27.11 – 01.12.2026</div><div><small>PASSEGGERI</small>Papà & Livia</div></div>
+        <button class="primary" id="start">出発進行！ · Si parte</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="journey" class="screen" hidden>
+    <div class="carriage">
+      <div class="board" aria-live="polite">
+        <span id="boardLabel">次は · PROSSIMA FERMATA</span>
+        <strong id="boardName"></strong>
+        <span id="boardJP"></span>
+      </div>
+      <div class="window">
+        <div class="glass" id="glass">
+          <div id="backdrop"></div>
+          <img id="photo" alt="" hidden>
+          <video id="clip" muted playsinline controls preload="metadata" hidden></video>
+          <video id="travelClip" muted playsinline loop preload="none" hidden></video>
+          <div id="travelText" hidden>移動中<br><small>In viaggio…</small></div>
+          <div id="error" hidden>Ricordo non disponibile</div>
+        </div>
+      </div>
+      <div class="ledge"></div>
+      <div class="gallery">
+        <button id="prevPhoto" aria-label="Ricordo precedente">‹</button>
+        <span id="counter">—</span>
+        <button id="nextPhoto" aria-label="Ricordo successivo">›</button>
+        <button id="auto" aria-pressed="false">▶ Scorri automaticamente</button>
+      </div>
+      <div class="station" aria-live="polite">
+        <p class="eyebrow" id="date"></p>
+        <h2 id="name"></h2>
+        <p id="message"></p>
+      </div>
+      <nav id="route" aria-label="Tappe del viaggio"></nav>
+      <button class="primary" id="nextStation">Prossima fermata →</button>
+    </div>
+  </section>
+
+  <section id="birthday" class="screen" hidden>
+    <div class="final-card">
+      <p class="eyebrow">27 DICEMBRE 2026 · 特別記念日</p>
+      <img class="final-photo" src="photo/KANAZAWA/5870722932584161687.jpg" alt="Papà e Livia in Giappone">
+      <p class="jp">お誕生日おめでとう！</p>
+      <h1>Buon compleanno, Papà!</h1>
+      <p>Di tutti i posti meravigliosi che abbiamo visitato, la cosa più bella è stata visitarli insieme.</p>
+      <p>Grazie per essere venuto fin qui.</p>
+      <p class="signature">Il prossimo viaggio ci aspetta.<br>Ti voglio bene, Livia ❤️</p>
+      <button class="primary" id="replay">↺ Rivivi il viaggio</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>
